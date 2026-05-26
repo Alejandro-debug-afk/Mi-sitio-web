@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acceso</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-size: 18px;
+      font-family: Times New Roman, serif;
+      margin: 0;
+      padding: 0;
+      color: black;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      min-height: 100vh;
+      background-color: #e8f4fd;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Imagen de fondo animada con fundido */
+    .fondo-animado {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: url('equipo_png.jpg') center/cover no-repeat;
+      opacity: 0;
+      animation: aparecer-fondo 3s ease-out forwards;
+      z-index: 0;
+      pointer-events: none;
+    }
+    /* Capa semitransparente encima para que el fondo no tape el contenido */
+    .fondo-animado::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(200, 230, 250, 0.75);
+    }
+
+    @keyframes aparecer-fondo {
+      0%   { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    /* Todo el contenido por encima del fondo */
+    .contenido {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      padding: 30px 20px 80px;
+    }
+
+    h1 { font-size: 26px; margin-bottom: 20px; }
+
+    form {
+      border: 2px solid cadetblue;
+      padding: 16px;
+      max-width: 400px;
+      width: 100%;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.85);
+    }
+    .seccion {
+      border: 2px solid cadetblue;
+      background-color: white;
+      margin-bottom: 14px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    legend {
+      font-size: 16px;
+      color: blue;
+      font-weight: normal;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="password"] {
+      font-size: 16px;
+      padding: 6px 8px;
+      width: 100%;
+      border: 1px solid #aaa;
+      border-radius: 8px;
+      color: gray;
+    }
+    .error {
+      color: red;
+      font-size: 13px;
+      display: none;
+      margin-top: 4px;
+    }
+    .requisitos {
+      font-size: 13px;
+      margin-top: 6px;
+      line-height: 1.8;
+    }
+    .requisitos span { display: block; color: gray; }
+    .ok   { color: green !important; }
+    .fail { color: red !important; }
+    .botones { margin-top: 10px; }
+    .botones button {
+      font-size: 16px;
+      padding: 6px 18px;
+      margin-right: 6px;
+      cursor: pointer;
+      background-color: #f0f0f0;
+      border: 1px solid #888;
+      border-radius: 8px;
+    }
+    .botones button:hover { background-color: #ddd; }
+
+    /* Badge usuario logueado - esquina inferior */
+    #badge-usuario {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: cadetblue;
+      color: white;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="fondo-animado"></div>
+
+  <script>
+    if (localStorage.getItem('logueado') === 'true') {
+      window.location.href = 'landing.html';
+    }
+  </script>
+
+  <div class="contenido">
+    <h1>Acceso</h1>
+
+    <form id="loginForm" novalidate>
+      <div class="seccion">
+        <legend>Correo *</legend>
+        <input type="text" id="correo" name="correo">
+        <span class="error" id="errCorreo"></span>
+      </div>
+
+      <div class="seccion">
+        <legend>Contraseña *</legend>
+        <input type="password" id="contrasena" name="contrasena" oninput="comprobarPass()">
+        <div class="requisitos">
+          <span id="r1">✗ No puede estar vacía</span>
+          <span id="r2">✗ Mínimo 6 caracteres</span>
+          <span id="r3">✗ Exactamente 1 mayúscula</span>
+          <span id="r4">✗ Exactamente 2 números</span>
+        </div>
+        <span class="error" id="errPass"></span>
+      </div>
+
+      <div class="botones">
+        <button type="button" onclick="enviar()">Enviar</button>
+        <button type="button" onclick="cancelar()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Badge usuario logueado -->
+  <div id="badge-usuario">👤 <span id="nombre-badge"></span></div>
+
+  <script>
+    // Mostrar badge si hay usuario logueado
+    function actualizarBadge() {
+      var user = localStorage.getItem('usuarioLogin');
+      if (localStorage.getItem('logueado') === 'true' && user) {
+        var nombre = user.replace(/@.*$/, '');
+        document.getElementById('nombre-badge').textContent = nombre;
+        document.getElementById('badge-usuario').style.display = 'block';
+      }
+    }
+    actualizarBadge();
+
+    function comprobarPass() {
+      var val = document.getElementById('contrasena').value;
+      var mayus = (val.match(/[A-Z]/g) || []).length;
+      var nums  = (val.match(/[0-9]/g) || []).length;
+      marcar('r1', val.length > 0);
+      marcar('r2', val.length >= 6);
+      marcar('r3', mayus === 1);
+      marcar('r4', nums === 2);
+    }
+
+    function marcar(id, ok) {
+      var el = document.getElementById(id);
+      var texto = el.textContent.slice(2);
+      el.textContent = (ok ? '✓ ' : '✗ ') + texto;
+      el.className = ok ? 'ok' : 'fail';
+    }
+
+    function enviar() {
+      var correo = document.getElementById('correo').value;
+      var pass   = document.getElementById('contrasena').value;
+      var ok = true;
+
+      var eCorreo = document.getElementById('errCorreo');
+      if (correo.length > 30) {
+        eCorreo.textContent = 'El correo no puede tener más de 30 caracteres.';
+        eCorreo.style.display = 'block';
+        ok = false;
+      } else if (correo.indexOf('@') === -1) {
+        eCorreo.textContent = 'El correo debe contener una @.';
+        eCorreo.style.display = 'block';
+        ok = false;
+      } else {
+        eCorreo.style.display = 'none';
+      }
+
+      var ePass = document.getElementById('errPass');
+      var mayus = (pass.match(/[A-Z]/g) || []).length;
+      var nums  = (pass.match(/[0-9]/g) || []).length;
+      if (pass === '' || pass.length < 6 || mayus !== 1 || nums !== 2) {
+        ePass.textContent = 'La contraseña no cumple los requisitos.';
+        ePass.style.display = 'block';
+        ok = false;
+      } else {
+        ePass.style.display = 'none';
+      }
+
+      if (ok) {
+        localStorage.setItem('logueado', 'true');
+        localStorage.setItem('usuarioLogin', correo);
+        window.location.href = 'landing.html';
+      }
+    }
+
+    function cancelar() {
+      document.getElementById('correo').value = '';
+      document.getElementById('contrasena').value = '';
+      document.getElementById('errCorreo').style.display = 'none';
+      document.getElementById('errPass').style.display   = 'none';
+      var ids = ['r1','r2','r3','r4'];
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        el.className = '';
+        el.textContent = '✗ ' + el.textContent.slice(2);
+      }
+    }
+  </script>
+</body>
+</html>

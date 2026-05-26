@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datos enviados</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #e8f4fd;
+      font-family: Times New Roman, serif;
+      margin: 0;
+      padding-top: 45px;
+      color: black;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+    }
+    h1 { font-size: 26px; margin-top: 20px; }
+    table {
+      border-collapse: collapse;
+      max-width: 700px;
+      width: 100%;
+      margin-top: 16px;
+    }
+    th, td {
+      border: 1px solid cadetblue;
+      padding: 8px 12px;
+      text-align: left;
+    }
+    th {
+      background-color: cadetblue;
+      color: white;
+      font-weight: normal;
+    }
+    a {
+      color: blue;
+      font-size: 13px;
+      display: inline-block;
+      margin-top: 16px;
+      margin-right: 8px;
+    }
+    .acciones {
+      margin-top: 16px;
+      margin-bottom: 60px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    .acciones button, .acciones a {
+      font-size: 13px;
+      padding: 4px 14px;
+      cursor: pointer;
+      background-color: #f0f0f0;
+      border: 1px solid #888;
+      border-radius: 8px;
+      text-decoration: none;
+      color: black;
+      margin: 0;
+    }
+    .acciones button:hover, .acciones a:hover { background-color: #ddd; }
+    .acciones button.logout-btn {
+      background-color: #ffe0e0;
+      border-color: #c00;
+      color: #c00;
+    }
+    .acciones button.logout-btn:hover { background-color: #ffc0c0; }
+
+    /* MENÚ */
+    #nav-wrapper {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    #menu-toggle {
+      width: 100%;
+      background: cadetblue;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: left;
+      font-family: Times New Roman, serif;
+      letter-spacing: 1px;
+    }
+    #menu-toggle:hover { background: #4a9db5; }
+    #menu-toggle .arrow {
+      float: right;
+      transition: transform 0.3s ease;
+      display: inline-block;
+    }
+    #menu-toggle.abierto .arrow { transform: rotate(180deg); }
+
+    #nav-bar {
+      background: rgba(95, 158, 160, 0.97);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+      padding: 0;
+    }
+    #nav-bar.visible {
+      max-height: 60px;
+      padding: 8px 0;
+    }
+    #nav-bar a, #nav-bar button {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 7px 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: Times New Roman, serif;
+      border-right: 1px solid rgba(255,255,255,0.3);
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    #nav-bar a:last-child, #nav-bar button:last-child { border-right: none; }
+    #nav-bar a:hover, #nav-bar button:hover { background: rgba(255,255,255,0.15); }
+
+    /* Badge */
+    #badge-usuario {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: cadetblue;
+      color: white;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    if (localStorage.getItem('logueado') !== 'true') {
+      window.location.href = 'login.html';
+    }
+  </script>
+
+  <!-- MENÚ -->
+  <div id="nav-wrapper">
+    <button id="menu-toggle" onclick="toggleMenu()">
+      ☰ Menú <span class="arrow">▼</span>
+    </button>
+    <nav id="nav-bar">
+      <a href="landing.html">Inicio</a>
+      <a href="formulario.html">Formulario</a>
+      <a href="https://www.seyte.com/" target="_blank">Página principal</a>
+      <a href="https://www.seyte.com/fortalezas.html" target="_blank">Información</a>
+      <button onclick="logout()">Logout</button>
+    </nav>
+  </div>
+
+  <h1>Datos del formulario</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Edad</th>
+        <th>Correo</th>
+        <th>Notificaciones</th>
+        <th>Rol</th>
+      </tr>
+    </thead>
+    <tbody id="cuerpoTabla"></tbody>
+  </table>
+
+  <div class="acciones">
+    <a href="formulario.html">Volver al formulario</a>
+    <a href="landing.html">Volver a la página principal</a>
+    <button onclick="limpiar()">Limpiar tabla</button>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <!-- Badge usuario logueado -->
+  <div id="badge-usuario">👤 <span id="nombre-badge"></span></div>
+
+  <script>
+    // Badge
+    function actualizarBadge() {
+      var user = localStorage.getItem('usuarioLogin');
+      if (localStorage.getItem('logueado') === 'true' && user) {
+        var nombre = user.replace(/@.*$/, '');
+        document.getElementById('nombre-badge').textContent = nombre;
+        document.getElementById('badge-usuario').style.display = 'block';
+      }
+    }
+    actualizarBadge();
+
+    // Menú
+    function toggleMenu() {
+      var nav = document.getElementById('nav-bar');
+      var btn = document.getElementById('menu-toggle');
+      nav.classList.toggle('visible');
+      btn.classList.toggle('abierto');
+    }
+
+    // Cargar datos
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('fname')) {
+      var guardados = localStorage.getItem('envios');
+      var lista = guardados ? JSON.parse(guardados) : [];
+      var nuevo = {
+        fname:        params.get('fname') || '—',
+        edad:         params.get('edad') || '—',
+        correo:       params.get('correo') || '—',
+        fav_language: params.get('fav_language') || '—',
+        Rol:          params.get('Rol') || '—'
+      };
+      lista.push(nuevo);
+      localStorage.setItem('envios', JSON.stringify(lista));
+    }
+
+    var guardados = localStorage.getItem('envios');
+    var lista = guardados ? JSON.parse(guardados) : [];
+    var tbody = document.getElementById('cuerpoTabla');
+    for (var i = 0; i < lista.length; i++) {
+      var e = lista[i];
+      var fila = document.createElement('tr');
+      fila.innerHTML = '<td>' + e.fname + '</td><td>' + e.edad + '</td><td>' + e.correo + '</td><td>' + e.fav_language + '</td><td>' + e.Rol + '</td>';
+      tbody.appendChild(fila);
+    }
+
+    function logout() {
+      localStorage.removeItem('logueado');
+      localStorage.removeItem('usuarioLogin');
+      localStorage.removeItem('envios');
+      window.location.href = 'login.html';
+    }
+
+    function limpiar() {
+      localStorage.removeItem('envios');
+      document.getElementById('cuerpoTabla').innerHTML = '';
+    }
+  </script>
+</body>
+</html>

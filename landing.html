@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bienvenido</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #e8f4fd;
+      font-family: Times New Roman, serif;
+      color: black;
+      font-size: 14px;
+      padding-top: 0;
+    }
+
+    /* ===== MENÚ HORIZONTAL DESPLEGABLE ===== */
+    #nav-wrapper {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    #menu-toggle {
+      width: 100%;
+      background: cadetblue;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: left;
+      font-family: Times New Roman, serif;
+      letter-spacing: 1px;
+    }
+    #menu-toggle:hover { background: #4a9db5; }
+    #menu-toggle .arrow {
+      float: right;
+      transition: transform 0.3s ease;
+      display: inline-block;
+    }
+    #menu-toggle.abierto .arrow { transform: rotate(180deg); }
+
+    #nav-bar {
+      background: rgba(95, 158, 160, 0.97);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+      padding: 0;
+    }
+    #nav-bar.visible {
+      max-height: 60px;
+      padding: 8px 0;
+    }
+    #nav-bar a, #nav-bar button {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 7px 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: Times New Roman, serif;
+      border-right: 1px solid rgba(255,255,255,0.3);
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    #nav-bar a:last-child, #nav-bar button:last-child { border-right: none; }
+    #nav-bar a:hover, #nav-bar button:hover { background: rgba(255,255,255,0.15); }
+
+    /* ===== CONTENIDO ===== */
+    .contenido-principal {
+      padding-top: 45px;
+    }
+
+    /* ===== SECCIÓN HERO: imagen izquierda + texto derecha ===== */
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      gap: 32px;
+      padding: 40px 40px 30px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .hero-img {
+      flex: 0 0 300px;
+      opacity: 0;
+      animation: fade-in 2s ease 0.2s forwards;
+    }
+    .hero-img img {
+      width: 300px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 13px;
+    }
+    .hero-texto {
+      flex: 1;
+      opacity: 0;
+      animation: fade-in 2s ease 0.5s forwards;
+    }
+    .hero-texto h1 {
+      font-size: 28px;
+      margin-bottom: 14px;
+      color: #1a5a6e;
+    }
+    .hero-texto p {
+      font-size: 15px;
+      line-height: 1.8;
+      margin-bottom: 12px;
+      color: #222;
+    }
+
+    @keyframes fade-in {
+      0%   { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== DIVISOR ===== */
+    .divisor {
+      border: none;
+      border-top: 2px solid cadetblue;
+      margin: 0 40px;
+      opacity: 0.4;
+    }
+
+    /* ===== SECCIÓN NUESTRO EQUIPO ===== */
+    .seccion {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 36px 40px;
+    }
+    .seccion h2 {
+      font-size: 22px;
+      color: #1a5a6e;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* Tarjeta equipo: imagen + texto lado a lado */
+    .tarjeta-equipo {
+      display: flex;
+      align-items: flex-start;
+      gap: 28px;
+      margin-bottom: 36px;
+      background: rgba(255,255,255,0.55);
+      border-radius: 10px;
+      border: 1px solid rgba(95,158,160,0.3);
+      padding: 20px;
+      opacity: 0;
+      animation: fade-in 2.5s ease 0.7s forwards;
+    }
+    .tarjeta-equipo img {
+      width: 380px;
+      height: 200px;
+      object-fit: cover;
+      border: 2px solid rgb(20, 50, 51);
+      border-radius: 8px;
+      flex-shrink: 0;
+      transition: opacity 0.3s;
+    }
+    .tarjeta-equipo img:hover { opacity: 0.85; }
+    .tarjeta-equipo .texto-tarjeta h3 {
+      font-size: 18px;
+      color: #1a5a6e;
+      margin-bottom: 10px;
+    }
+    .tarjeta-equipo .texto-tarjeta p {
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    /* ===== GALERÍA EXTRA ===== */
+    .galeria {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .galeria-item {
+      flex: 1 1 260px;
+      max-width: 340px;
+      background: rgba(255,255,255,0.55);
+      border-radius: 10px;
+      border: 1px solid rgba(95,158,160,0.3);
+      padding: 16px;
+      opacity: 0;
+      animation: fade-in 2.5s ease 1s forwards;
+    }
+    .galeria-item img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid rgba(20,50,51,0.4);
+      margin-bottom: 12px;
+    }
+    .galeria-item h4 {
+      font-size: 15px;
+      color: #1a5a6e;
+      margin-bottom: 7px;
+    }
+    .galeria-item p {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #444;
+    }
+
+    /* ===== BLOQUE VALORES ===== */
+    .valores {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 40px 36px;
+    }
+    .valores h2 {
+      font-size: 22px;
+      color: #1a5a6e;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .valores-grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .valor-card {
+      flex: 1 1 200px;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(95,158,160,0.35);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .valor-card h4 {
+      font-size: 15px;
+      color: cadetblue;
+      margin-bottom: 8px;
+    }
+    .valor-card p {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #444;
+    }
+
+    /* ===== SECCIÓN TEXTO LARGO ===== */
+    .texto-completo {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 40px 36px;
+    }
+    .texto-completo h2 {
+      font-size: 22px;
+      color: #1a5a6e;
+      margin-bottom: 16px;
+    }
+    .texto-completo p {
+      font-size: 14px;
+      line-height: 1.9;
+      margin-bottom: 14px;
+      color: #333;
+    }
+
+    /* ===== CTA FORMULARIO ===== */
+    .cta-formulario {
+      text-align: center;
+      padding: 50px 40px 70px;
+      background: rgba(95,158,160,0.1);
+      border-top: 2px solid rgba(95,158,160,0.3);
+    }
+    .cta-formulario h2 {
+      font-size: 22px;
+      color: #1a5a6e;
+      margin-bottom: 12px;
+    }
+    .cta-formulario p {
+      font-size: 15px;
+      color: #444;
+      margin-bottom: 24px;
+    }
+    .cta-formulario a {
+      display: inline-block;
+      background: cadetblue;
+      color: white;
+      text-decoration: none;
+      font-size: 16px;
+      padding: 12px 36px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .cta-formulario a:hover { background: #4a9db5; }
+
+    /* Badge */
+    #badge-usuario {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: cadetblue;
+      color: white;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      z-index: 9999;
+    }
+
+    @media (max-width: 700px) {
+      .hero { flex-direction: column; padding: 20px; }
+      .hero-img { flex: unset; width: 100%; }
+      .hero-img img { width: 100%; }
+      .tarjeta-equipo { flex-direction: column; }
+      .tarjeta-equipo img { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    if (localStorage.getItem('logueado') !== 'true') {
+      window.location.href = 'login.html';
+    }
+  </script>
+
+  <!-- MENÚ FIJO -->
+  <div id="nav-wrapper">
+    <button id="menu-toggle" onclick="toggleMenu()">
+      ☰ Menú <span class="arrow">▼</span>
+    </button>
+    <nav id="nav-bar">
+      <a href="login.html">Login</a>
+      <a href="tabla.html">Tabla</a>
+      <a href="https://www.seyte.com/" target="_blank">Página principal</a>
+      <a href="https://www.seyte.com/fortalezas.html" target="_blank">Información</a>
+      <button onclick="logout()">Logout</button>
+    </nav>
+  </div>
+
+  <div class="contenido-principal">
+
+    <!-- HERO: logo izquierda + texto derecha -->
+    <div class="hero">
+      <div class="hero-img">
+        <a href="https://www.seyte.com/" target="_blank">
+          <img src="Imagen1.png" alt="Logo Seyte">
+        </a>
+      </div>
+      <div class="hero-texto">
+        <h1>Bienvenido a Seyte CRM</h1>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+        <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+        <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+      </div>
+    </div>
+
+    <hr class="divisor">
+
+    <!-- SECCIÓN EQUIPO -->
+    <div class="seccion">
+      <h2>Nuestro equipo</h2>
+      <div class="tarjeta-equipo">
+        <a href="https://www.seyte.com/equipo.html" target="_blank">
+          <img src="equipo.png.jpg" alt="Nuestro equipo">
+        </a>
+        <div class="texto-tarjeta">
+          <h3>Nuestros seyteros</h3>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
+          <p>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem. Ut enim ad minima veniam.</p>
+          <p>Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum qui dolorem eum fugiat quo voluptas nulla pariatur.</p>
+        </div>
+      </div>
+
+      <!-- Galería extra -->
+      <div class="galeria">
+        <div class="galeria-item">
+          <img src="mision.png" alt="Seyte logo">
+          <h4>Innovación tecnológica</h4>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam nisi ut aliquid ex ea commodi consequatur.</p>
+        </div>
+        <div class="galeria-item">
+          <img src="proyectos.png" alt="Proyecto">
+          <h4>Proyectos en equipo</h4>
+          <p>Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum dolorem eum fugiat quo voluptas nulla pariatur aut odit aut fugit.</p>
+        </div>
+        <div class="galeria-item">
+          <img src="soluciones.png" alt="Seyte CRM">
+          <h4>Soluciones CRM</h4>
+          <p>At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati.</p>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divisor">
+
+    <!-- SECCIÓN VALORES -->
+    <div class="valores">
+      <h2>Nuestros valores</h2>
+      <div class="valores-grid">
+        <div class="valor-card">
+          <h4>Innovación</h4>
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam quis nostrud.</p>
+        </div>
+        <div class="valor-card">
+          <h4>Compromiso</h4>
+          <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident.</p>
+        </div>
+        <div class="valor-card">
+          <h4>Transparencia</h4>
+          <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium totam rem aperiam eaque ipsa quae ab illo inventore.</p>
+        </div>
+        <div class="valor-card">
+          <h4>Trabajo en equipo</h4>
+          <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit sed quia consequuntur magni dolores eos qui ratione sequi nesciunt.</p>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divisor">
+
+    <!-- TEXTO LARGO -->
+    <div class="texto-completo">
+      <h2>¿Quiénes somos?</h2>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+      <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+      <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt. Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem.</p>
+    </div>
+
+    <!-- CTA FORMULARIO -->
+    <div class="cta-formulario">
+      <h2>¿Listo para empezar?</h2>
+      <p>Rellena el formulario con tus datos y únete a la plataforma Seyte CRM.</p>
+      <a href="formulario.html">Rellenar formulario</a>
+    </div>
+
+  </div>
+
+  <!-- Badge usuario logueado -->
+  <div id="badge-usuario">👤 <span id="nombre-badge"></span></div>
+
+  <script>
+    function actualizarBadge() {
+      var user = localStorage.getItem('usuarioLogin');
+      if (localStorage.getItem('logueado') === 'true' && user) {
+        var nombre = user.replace(/@.*$/, '');
+        document.getElementById('nombre-badge').textContent = nombre;
+        document.getElementById('badge-usuario').style.display = 'block';
+      }
+    }
+    actualizarBadge();
+
+    function toggleMenu() {
+      var nav = document.getElementById('nav-bar');
+      var btn = document.getElementById('menu-toggle');
+      nav.classList.toggle('visible');
+      btn.classList.toggle('abierto');
+    }
+
+    function logout() {
+      localStorage.removeItem('logueado');
+      localStorage.removeItem('usuarioLogin');
+      localStorage.removeItem('envios');
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>

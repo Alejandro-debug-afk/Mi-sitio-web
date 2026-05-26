@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulario</title>
+  <link rel="stylesheet" href="estilos.css" />
+  <style>
+    /* Sobreescribir fondo */
+    body {
+      background-color: #e8f4fd !important;
+      padding-top: 45px;
+    }
+
+    /* ===== MENÚ IGUAL QUE LANDING ===== */
+    #nav-wrapper {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+    #menu-toggle {
+      width: 100%;
+      background: cadetblue;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 15px;
+      cursor: pointer;
+      text-align: left;
+      font-family: Times New Roman, serif;
+      letter-spacing: 1px;
+    }
+    #menu-toggle:hover { background: #4a9db5; }
+    #menu-toggle .arrow {
+      float: right;
+      transition: transform 0.3s ease;
+      display: inline-block;
+    }
+    #menu-toggle.abierto .arrow { transform: rotate(180deg); }
+
+    #nav-bar {
+      background: rgba(95, 158, 160, 0.97);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.4s ease, padding 0.4s ease;
+      padding: 0;
+    }
+    #nav-bar.visible {
+      max-height: 60px;
+      padding: 8px 0;
+    }
+    #nav-bar a, #nav-bar button {
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      padding: 7px 18px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: Times New Roman, serif;
+      border-right: 1px solid rgba(255,255,255,0.3);
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    #nav-bar a:last-child, #nav-bar button:last-child { border-right: none; }
+    #nav-bar a:hover, #nav-bar button:hover { background: rgba(255,255,255,0.15); }
+
+    /* Badge */
+    #badge-usuario {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: cadetblue;
+      color: white;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    if (localStorage.getItem('logueado') !== 'true') {
+      window.location.href = 'login.html';
+    }
+  </script>
+
+  <!-- MENÚ -->
+  <div id="nav-wrapper">
+    <button id="menu-toggle" onclick="toggleMenu()">
+      ☰ Menú <span class="arrow">▼</span>
+    </button>
+    <nav id="nav-bar">
+      <a href="landing.html">Inicio</a>
+      <a href="tabla.html">Tabla</a>
+      <a href="https://www.seyte.com/" target="_blank">Página principal</a>
+      <a href="https://www.seyte.com/fortalezas.html" target="_blank">Información</a>
+      <button onclick="logout()">Logout</button>
+    </nav>
+  </div>
+
+  <h1>Formulario Seyte</h1>
+  <p>
+    Rellena el formulario con tus datos. Los campos marcados con * son obligatorios.
+    Asegurate de introducir un correo valido y una edad positiva.
+  </p>
+  <img src="Seyte.png" alt="imagen" />
+  <form id="miFormulario" action="tabla.html" method="GET">
+    <legend>Nombre</legend>
+    <input type="text" id="fname" name="fname" required>
+    <p></p>
+    <legend>Edad</legend>
+    <input type="number" id="edad" name="edad" min="0" max="120" required>
+    <p></p>
+    <legend>Correo</legend>
+    <input type="email" id="correo" name="correo" required>
+    <p></p>
+    <legend>¿Quieres recibir notificaciones?</legend>
+    <input type="radio" id="html" name="fav_language" value="Sí">
+    <label for="html">Sí</label><br>
+    <input type="radio" id="css" name="fav_language" value="No">
+    <label for="css">No</label><br>
+    <p></p>
+    <legend>Elige:</legend>
+    <select id="Rol" name="Rol" required>
+      <option value="">-- Selecciona un rol --</option>
+      <option value="Estudiante">Estudiante</option>
+      <option value="Profesor">Profesor</option>
+      <option value="Docente">Docente</option>
+      <option value="Practico">Practico</option>
+    </select>
+    <p></p>
+    <input type="submit" value="Enviar">
+    <button type="button" onclick="confirm('¿Seguro que quieres cancelar?') && this.form.reset()">Cancelar</button>
+    <input type="reset" value="Limpiar">
+  </form>
+
+  <!-- Badge usuario logueado -->
+  <div id="badge-usuario">👤 <span id="nombre-badge"></span></div>
+
+  <script>
+    function actualizarBadge() {
+      var user = localStorage.getItem('usuarioLogin');
+      if (localStorage.getItem('logueado') === 'true' && user) {
+        var nombre = user.replace(/@.*$/, '');
+        document.getElementById('nombre-badge').textContent = nombre;
+        document.getElementById('badge-usuario').style.display = 'block';
+      }
+    }
+    actualizarBadge();
+
+    function toggleMenu() {
+      var nav = document.getElementById('nav-bar');
+      var btn = document.getElementById('menu-toggle');
+      nav.classList.toggle('visible');
+      btn.classList.toggle('abierto');
+    }
+
+    function logout() {
+      localStorage.removeItem('logueado');
+      localStorage.removeItem('usuarioLogin');
+      localStorage.removeItem('envios');
+      window.location.href = 'login.html';
+    }
+  </script>
+</body>
+</html>
